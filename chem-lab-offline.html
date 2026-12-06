@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e7c86">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="معمل الكيمياء">
+<title>معمل الكيمياء</title>
+<style>
+:root{--bg:#e8eef1;--pn:#f8fbfc;--ink:#10283b;--mu:#5a7183;--ln:#c6d3db;--ac:#0e7c86;--bn:#d7e2e8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10202b;--pn:#172b39;--ink:#e6f0f5;--mu:#8fa8b8;--ln:#2a4354;--ac:#3cc4cf;--bn:#1c3342;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;-webkit-text-size-adjust:100%;touch-action:manipulation;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Droid Arabic Naskh",Tahoma,Arial,sans-serif;line-height:1.6}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+h1{margin:0;font-size:1.5rem;font-weight:900}
+#score{color:var(--mu);font-size:.95rem}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:20px;max-width:1000px;margin:auto}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+.panel{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.stage{position:relative;height:300px;display:flex;justify-content:center;align-items:flex-end;background:linear-gradient(var(--bn) 0 0) bottom/100% 26px no-repeat;margin-bottom:12px}
+.beaker{position:relative;width:170px;height:220px;border:3px solid var(--mu);border-top:none;border-radius:0 0 26px 26px;margin-bottom:26px;background:#ffffff14}
+.beaker::before{content:"";position:absolute;top:-1px;left:-9px;right:-9px;height:3px;background:var(--mu);border-radius:3px}
+.liquid{position:absolute;bottom:0;left:0;right:0;height:0;border-radius:0 0 22px 22px;transition:background 1.6s,height .5s}
+.haze{position:absolute;top:0;right:0;bottom:0;left:0;transition:background 1s}
+.chunks{position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:4px;transition:opacity 4s}
+.chunks i{width:34px;height:20px;border-radius:6px;box-shadow:inset 0 -4px 0 #0003}
+.ppt{position:absolute;bottom:0;left:0;right:0;height:0;border-radius:0 0 22px 22px;transition:height 2s}
+#fx{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+#fx i{position:absolute;display:block}
+.b{bottom:12%;border-radius:50%;border:1.5px solid #fffc;background:#fff3;animation:rise var(--d) ease-in forwards}
+.p{top:22%;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px #0005;animation:fall var(--d) ease-in forwards}
+.st{bottom:50%;width:30px;height:30px;border-radius:50%;background:#9aa9b455;filter:blur(8px);animation:steam 2.4s ease-out forwards}
+@keyframes rise{to{transform:translateY(-250px);opacity:0}}
+@keyframes fall{to{transform:translateY(165px)}}
+@keyframes steam{to{transform:translateY(-190px) scale(2);opacity:0}}
+.flame{position:absolute;bottom:80px;left:50%;width:150px;height:170px;margin-left:-75px;border-radius:50% 50% 40% 40%;background:radial-gradient(ellipse at 50% 85%,#fff 0,var(--fc,#ff9a3c) 40%,transparent 72%);opacity:0;filter:blur(3px);transform-origin:bottom}
+.flame.on{animation:flick .18s infinite alternate;opacity:.95}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(1.12,.9) rotate(2deg)}}
+.beaker.shake{animation:shake .12s 12}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.slots{position:absolute;top:0;display:flex;gap:10px;align-items:center;font-weight:700}
+.slot{min-width:56px;text-align:center;padding:2px 10px;border:1.5px dashed var(--mu);border-radius:10px}
+.btns{display:flex;gap:10px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);padding:8px 14px}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#mix{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700;flex:1}
+button:disabled{opacity:.5;cursor:default}
+#res{margin-top:14px;min-height:130px;border-top:1px solid var(--ln);padding-top:12px}
+#res h3{margin:0 0 4px;font-size:1.1rem}
+#res p{margin:6px 0 0}
+.eq{direction:ltr;text-align:left;font-weight:700;color:var(--ac);font-size:1.02rem}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--pn);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.it{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;text-align:center;font-size:.8rem}
+.it b{font-size:1.15rem;direction:ltr}
+.it s{width:22px;height:22px;border-radius:50%;border:1px solid var(--mu);text-decoration:none;margin-bottom:2px}
+.note{margin:14px 0 0;font-size:.8rem;color:var(--mu)}
+.grid{max-height:520px;overflow-y:auto}.mk{margin-bottom:12px;border:1px solid var(--ln);border-radius:10px;padding:8px 12px}.mk summary{cursor:pointer;font-weight:700}.mkrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}.mkrow label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mu);gap:2px}.mk select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--ink)}#mb{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}.lb{display:block;font-size:.75rem;color:var(--mu);margin-top:6px}.pr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:20px;padding:3px 10px;font-size:.82rem}.chip s{width:14px;height:14px;border-radius:50%;border:1px solid var(--mu);flex:none}.it small{color:var(--mu);font-size:.7rem}#q{width:100%;font:inherit;padding:8px 12px;margin-bottom:10px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.flame.on,.beaker.shake{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>🧪 معمل الكيمياء</h1><div id="score"></div></header>
+<main>
+<section class="panel">
+  <div class="stage">
+    <div class="slots"><span class="slot" id="s0">؟</span><span>+</span><span class="slot" id="s1">؟</span></div>
+    <div class="flame" id="flame"></div>
+    <div class="beaker" id="beaker">
+      <div class="liquid" id="liquid"></div><div class="ppt" id="ppt"></div>
+      <div class="haze" id="haze"></div><div class="chunks" id="chunks"></div><div id="fx"></div>
+    </div>
+  </div>
+  <div class="btns"><button id="mix">اخلط المادتين</button><button id="clr">نظّف الكأس</button></div>
+  <div id="res">اختار مادتين من الرف، وبعدين اضغط «اخلط».</div>
+</section>
+<section class="panel">
+  <div class="tabs">
+    <button data-t="e" aria-pressed="true">العناصر</button>
+    <button data-t="l" aria-pressed="false">المحاليل</button>
+    <button data-t="u" aria-pressed="false">محاليلي</button>
+    <button data-t="o" aria-pressed="false">🧬 عضوية</button>
+  </div>
+  <details class="mk" open><summary>🧫 حضّر محلولك بنفسك</summary>
+    <div class="mkrow"><label>الكاتيون <select id="mc"></select></label><label>الأنيون <select id="ma"></select></label><label>التركيز <select id="mk"><option value="1">مخفف</option><option value="2" selected>متوسط</option><option value="3">مركّز</option></select></label></div>
+    <button id="mb">حضّر المحلول</button>
+    <div id="mm" class="note">اختار كاتيون وأنيون وتركيز، حضّر محلولك، وبعدين اخلطه مع أي محلول تاني.</div>
+  </details>
+  <details class="mk"><summary>🧪 حضّر محلولاً عضوياً</summary>
+    <div class="mkrow"><label>المذاب <select id="oc"></select></label><label>المذيب <select id="ov"><option value="H2O">ماء</option><option value="EtOH">إيثانول</option><option value="HEXANE">هكسان</option></select></label><label>التركيز <select id="ok"><option value="1">مخفف</option><option value="2" selected>متوسط</option><option value="3">مركّز</option></select></label></div>
+    <button id="ob">حضّر المحلول العضوي</button>
+    <div id="om" class="note">اختار مذاب ومذيب وتركيز، وبعدين اخلط المحلول مع أي مادة عضوية أو كاشف. المحاليل العضوية بتلاقيها في تبويب «عضوية».</div>
+  </details>
+  <input id="q" type="search" placeholder="ابحث بالاسم أو الرمز، مثلاً: ذهب أو Au" aria-label="بحث">
+  <div class="grid" id="grid"></div>
+  <p class="note">لعبة تعليمية مبسّطة. في المعمل الحقيقي: نضارة واقية وجوانتي وإشراف مدرّس دايماً.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const I={
+Na:['صوديوم','Na','s','#c4c8d0'],K:['بوتاسيوم','K','s','#b9bdc7'],Li:['ليثيوم','Li','s','#cfd2d9'],Ca:['كالسيوم','Ca','s','#d9d6cf'],
+Mg:['ماغنسيوم','Mg','s','#dcdde2'],Al:['ألومنيوم','Al','s','#cbd0d6'],Zn:['خارصين','Zn','s','#9fb0bd'],Fe:['حديد','Fe','s','#7b7f86'],
+Cu:['نحاس','Cu','s','#c0713a'],S:['كبريت','S','s','#e8d94a'],C:['كربون','C','s','#2b2b2e'],
+Cl2:['كلور','Cl₂','g','#b6e36a'],O2:['أكسجين','O₂','g','#9fd2ff'],
+H2O:['ماء','H₂O','l','#bfe3ff66'],HCl:['حمض هيدروكلوريك','HCl','l','#d8ecff55'],H2SO4:['حمض كبريتيك','H₂SO₄','l','#e6f0f855'],
+CH3COOH:['خل','CH₃COOH','l','#f1e3b855'],NaOH:['صودا كاوية','NaOH','l','#d3e4f255'],NaHCO3:['بيكربونات صوديوم','NaHCO₃','l','#e8eef255'],
+Na2CO3:['كربونات صوديوم','Na₂CO₃','l','#e8eef255'],NaCl:['ملح طعام','NaCl','l','#e8f0f855'],KI:['يوديد بوتاسيوم','KI','l','#e8f0f855'],
+CuSO4:['كبريتات نحاس','CuSO₄','l','#2f86dd'],AgNO3:['نترات فضة','AgNO₃','l','#e8f0f855'],PbNO3:['نترات رصاص','Pb(NO₃)₂','l','#e8f0f855'],
+BaCl2:['كلوريد باريوم','BaCl₂','l','#e8f0f855'],FeCl3:['كلوريد حديد III','FeCl₃','l','#d9a21b'],PP:['فينولفثالين','PP','l','#e8f0f855'],H2O2:['ماء أكسجين','H₂O₂','l','#e8f0f855']
+};
+const M={};
+const Z={},KEY={H:'H2',N:'N2',O:'O2',F:'F2',Cl:'Cl2'},DISP={H:'H₂',N:'N₂',F:'F₂'};
+const CL={B:'#3b3b3b',Si:'#6c7686',P:'#e6d9a2',Se:'#a34a4a',Br:'#a3361f',I:'#4a3a6e',As:'#8b9096',Te:'#9aa0a8',Au:'#e6b422',Ag:'#d9dde3',Pt:'#d0d3d8',Pd:'#c4c7cc',Hg:'#c9ccd2',Pb:'#6f7782',Sn:'#b6bcc4',Ni:'#b3b7bd',Cr:'#9aa4ad',Co:'#7f8aa3',Mn:'#a69aa8',Ti:'#a9afb8',Os:'#7a8aa0',Ir:'#c8ccd2',Rb:'#c7c0d0',Cs:'#e7d9a8',Ba:'#cfd3cb',Sr:'#d3d0c0',U:'#8d9a8d',Be:'#c9ccd0',W:'#8d9299',H:'#cfe8f7',F:'#d8e6a0'};
+'H:هيدروجين:g,He:هيليوم:g,Li:ليثيوم,Be:بيريليوم,B:بورون,C:كربون,N:نيتروجين:g,O:أكسجين:g,F:فلور:g,Ne:نيون:g,Na:صوديوم,Mg:ماغنسيوم,Al:ألومنيوم,Si:سيليكون,P:فوسفور,S:كبريت,Cl:كلور:g,Ar:أرجون:g,K:بوتاسيوم,Ca:كالسيوم,Sc:سكانديوم,Ti:تيتانيوم,V:فاناديوم,Cr:كروم,Mn:منغنيز,Fe:حديد,Co:كوبالت,Ni:نيكل,Cu:نحاس,Zn:خارصين,Ga:غاليوم,Ge:جرمانيوم,As:زرنيخ,Se:سيلينيوم,Br:بروم,Kr:كريبتون:g,Rb:روبيديوم,Sr:سترونشيوم,Y:إتريوم,Zr:زركونيوم,Nb:نيوبيوم,Mo:موليبدينوم,Tc:تكنيشيوم,Ru:روثينيوم,Rh:روديوم,Pd:بلاديوم,Ag:فضة,Cd:كادميوم,In:إنديوم,Sn:قصدير,Sb:أنتيمون,Te:تيلوريوم,I:يود,Xe:زينون:g,Cs:سيزيوم,Ba:باريوم,La:لانثانوم,Ce:سيريوم,Pr:براسيوديميوم,Nd:نيوديميوم,Pm:بروميثيوم,Sm:ساماريوم,Eu:يوروبيوم,Gd:غادولينيوم,Tb:تيربيوم,Dy:ديسبروسيوم,Ho:هولميوم,Er:إربيوم,Tm:ثوليوم,Yb:إيتربيوم,Lu:لوتيتيوم,Hf:هافنيوم,Ta:تانتالوم,W:تنجستن,Re:رينيوم,Os:أوزميوم,Ir:إيريديوم,Pt:بلاتين,Au:ذهب,Hg:زئبق,Tl:ثاليوم,Pb:رصاص,Bi:بزموث,Po:بولونيوم,At:أستاتين,Rn:رادون:g,Fr:فرانسيوم,Ra:راديوم,Ac:أكتينيوم,Th:ثوريوم,Pa:بروتاكتينيوم,U:يورانيوم,Np:نبتونيوم,Pu:بلوتونيوم,Am:أمريسيوم,Cm:كوريوم,Bk:بيركيليوم,Cf:كاليفورنيوم,Es:أينشتانيوم,Fm:فيرميوم,Md:مندليفيوم,No:نوبليوم,Lr:لورنسيوم,Rf:رذرفورديوم,Db:دوبنيوم,Sg:سيبورغيوم,Bh:بوريوم,Hs:هاسيوم,Mt:مايتنريوم,Ds:دارمشتاتيوم,Rg:رونتجينيوم,Cn:كوبرنيسيوم,Nh:نيهونيوم,Fl:فليروفيوم,Mc:موسكوفيوم,Lv:ليفرموريوم,Ts:تينيسين,Og:أوغانيسون'.split(',').forEach((s,i)=>{const [y,n,t]=s.split(':'),k=KEY[y]||y;Z[k]=i+1;if(!I[k])I[k]=[n,DISP[y]||y,t||'s',CL[y]||(t?'#c8dcec':'#b9bfc8')]});
+const NG=['He','Ne','Ar','Kr','Xe','Rn'],RAD=k=>Z[k]>=84&&k!='Rn'||Z[k]==43||Z[k]==61;
+const R=(a,b,o)=>{M[[a,b].sort().join('+')]=o};
+// عناصر + ماء
+R('Na','H2O',{fx:['fire','bubbles','heat'],n:14,flame:'#ffb23e',eat:1,eq:'2Na + 2H₂O → 2NaOH + H₂↑',t:'الصوديوم نشيط جداً: بيفور بعنف ويطلّق هيدروجين وحرارة، والناتج صودا كاوية قلوية.'});
+R('K','H2O',{fx:['fire','bubbles','heat'],n:16,flame:'#c77dff',eat:1,eq:'2K + 2H₂O → 2KOH + H₂↑',t:'البوتاسيوم أنشط من الصوديوم، والهيدروجين بيولّع بلهب بنفسجي.'});
+R('Li','H2O',{fx:['bubbles','heat'],n:8,eat:1,eq:'2Li + 2H₂O → 2LiOH + H₂↑',t:'الليثيوم أهدى من الصوديوم: فوران مستمر من غير اشتعال.'});
+R('Ca','H2O',{fx:['bubbles'],n:6,eat:1,col:'#f2f2f8aa',eq:'Ca + 2H₂O → Ca(OH)₂ + H₂↑',t:'فوران هادي، والماء بيعكّر لأن هيدروكسيد الكالسيوم بيدوب قليل.'});
+// معادن + أحماض
+const V={Mg:[2,14],Zn:[2,8],Fe:[2,4],Al:[3,8]};
+for(const m in V){const [v,n]=V[m],c=v==3?2:1;
+ R(m,'HCl',{fx:['bubbles','heat'],n,eat:1,eq:`${c>1?c:''}${m} + ${c>1?6:2}HCl → ${c>1?2:''}${m}Cl${v==3?'₃':'₂'} + ${v==3?3:''}H₂↑`,t:'المعدن بيطرد الهيدروجين من الحمض، فبيطلع غاز هيدروجين وبيدوب المعدن.'});
+ R(m,'H2SO4',{fx:['bubbles','heat'],n,eat:1,eq:v==3?'2Al + 3H₂SO₄ → Al₂(SO₄)₃ + 3H₂↑':`${m} + H₂SO₄ → ${m}SO₄ + H₂↑`,t:'نفس الفكرة: معدن نشيط + حمض = ملح + هيدروجين.'});}
+R('Cu','HCl',{fx:[],eq:'Cu + HCl → لا يوجد تفاعل',t:'النحاس أقل نشاطاً من الهيدروجين، فمش قادر يطرده من الحمض.'});
+// إزاحة
+R('Zn','CuSO4',{fx:['ppt'],ppt:'#b5651d',col:'#ffffff22',eat:1,eq:'Zn + CuSO₄ → ZnSO₄ + Cu↓',t:'الخارصين أنشط من النحاس فبيطرده: نحاس بني بيترسب واللون الأزرق بيروح.'});
+R('Fe','CuSO4',{fx:['ppt'],ppt:'#b5651d',col:'#a9d6a4',eat:1,eq:'Fe + CuSO₄ → FeSO₄ + Cu↓',t:'الحديد بيطرد النحاس، والمحلول بيبقى أخضر فاتح (كبريتات الحديد II).'});
+R('Cu','AgNO3',{fx:['ppt'],ppt:'#eeeef4',col:'#6fa8e6',eq:'Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag↓',t:'النحاس بيطرد الفضة: بلورات فضة لامعة بتترسب والمحلول بيزرق.'});
+// تعادل
+R('HCl','NaOH',{fx:['heat'],col:'#cfe6f588',eq:'HCl + NaOH → NaCl + H₂O',t:'حمض + قاعدة = ملح + ماء، والتفاعل بيطلّق حرارة (تفاعل تعادل).'});
+R('H2SO4','NaOH',{fx:['heat'],col:'#cfe6f588',eq:'H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O',t:'تعادل تاني: ملح كبريتات الصوديوم وماء مع حرارة.'});
+// كربونات
+for(const a of ['HCl','H2SO4','CH3COOH']){
+ R(a,'NaHCO3',{fx:['bubbles'],n:12,eq:'حمض + NaHCO₃ → ملح + H₂O + CO₂↑',t:'الحمض بيفكّك البيكربونات وبيطلع غاز ثاني أكسيد الكربون (الفوران).'});
+ R(a,'Na2CO3',{fx:['bubbles'],n:12,eq:'حمض + Na₂CO₃ → ملح + H₂O + CO₂↑',t:'الكربونات مع الحمض بتفور بغاز ثاني أكسيد الكربون.'});}
+// رواسب
+R('AgNO3','NaCl',{fx:['ppt'],ppt:'#f4f4f8',col:'#ffffff55',eq:'AgNO₃ + NaCl → AgCl↓ + NaNO₃',t:'راسب أبيض من كلوريد الفضة، وده اختبار معروف لأيون الكلوريد.'});
+R('AgNO3','HCl',{fx:['ppt'],ppt:'#f4f4f8',col:'#ffffff55',eq:'AgNO₃ + HCl → AgCl↓ + HNO₃',t:'نفس الراسب الأبيض لكلوريد الفضة.'});
+R('AgNO3','KI',{fx:['ppt'],ppt:'#f0e47a',col:'#fffbd055',eq:'AgNO₃ + KI → AgI↓ + KNO₃',t:'راسب أصفر باهت من يوديد الفضة.'});
+R('KI','PbNO3',{fx:['ppt'],n:60,ppt:'#ffc400',col:'#fff4c055',eq:'Pb(NO₃)₂ + 2KI → PbI₂↓ + 2KNO₃',t:'«مطر ذهبي»: يوديد الرصاص أصفر ذهبي بيترسب في شكل جميل.'});
+R('BaCl2','H2SO4',{fx:['ppt'],ppt:'#f7f7fb',col:'#ffffff55',eq:'BaCl₂ + H₂SO₄ → BaSO₄↓ + 2HCl',t:'راسب أبيض من كبريتات الباريوم، اختبار أيون الكبريتات.'});
+R('CuSO4','NaOH',{fx:['ppt'],ppt:'#3b82f6',col:'#ffffff33',eq:'CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄',t:'راسب أزرق جيلاتيني من هيدروكسيد النحاس II.'});
+R('FeCl3','NaOH',{fx:['ppt'],ppt:'#a8441a',col:'#ffffff33',eq:'FeCl₃ + 3NaOH → Fe(OH)₃↓ + 3NaCl',t:'راسب بني محمر من هيدروكسيد الحديد III (زي الصدأ).'});
+// ألوان وكواشف
+R('NaOH','PP',{fx:['color'],col:'#ff3fa4',eq:'فينولفثالين + قاعدة → لون وردي',t:'الفينولفثالين عديم اللون في الحمض، وبيتحول لوردي فاقع في القلوي.'});
+R('Na2CO3','PP',{fx:['color'],col:'#ff72bd',eq:'كربونات صوديوم = وسط قلوي',t:'الكربونات قلوية، فاللون وردي.'});
+R('HCl','PP',{fx:[],eq:'لا تغيّر في اللون',t:'الفينولفثالين فضل شفاف لأن الوسط حمضي.'});
+R('H2O2','KI',{fx:['bubbles','heat','color'],n:22,col:'#d9a21b',eq:'2H₂O₂ →(I⁻) 2H₂O + O₂↑',t:'اليوديد بيسرّع تحلل ماء الأكسجين: رغوة أكسجين كتيرة وسخونة.'});
+R('CuSO4','H2O',{fx:['color'],col:'#8cc0ee',eq:'تخفيف المحلول',t:'الماء بيخفف التركيز فبيفتح اللون الأزرق.'});
+R('NaCl','H2O',{fx:[],eq:'NaCl(s) → Na⁺ + Cl⁻',t:'الملح بيدوب في الماء من غير تفاعل كيميائي.'});
+// عناصر + عناصر
+R('Mg','O2',{fx:['fire'],flame:'#ffffff',eq:'2Mg + O₂ → 2MgO',t:'لهب أبيض مبهر ورماد أبيض من أكسيد الماغنسيوم.'});
+R('Cl2','Na',{fx:['fire'],flame:'#ffd24a',eq:'2Na + Cl₂ → 2NaCl',t:'معدن خطير + غاز سام = ملح الطعام! الاتنين بيتحولوا لمادة نأكلها.'});
+R('Fe','S',{fx:['fire','heat'],flame:'#ff7a3d',eq:'Fe + S → FeS',t:'بعد التسخين بيتكوّن كبريتيد الحديد، مادة سودا مش مغناطيسية.'});
+R('C','O2',{fx:['fire','heat'],flame:'#ff9a3c',eq:'C + O₂ → CO₂',t:'احتراق الكربون بيطلّع حرارة وغاز ثاني أكسيد الكربون.'});
+R('Rb','H2O',{fx:['fire','bubbles','heat'],n:18,flame:'#c2185b',eat:1,eq:'2Rb + 2H₂O → 2RbOH + H₂↑',t:'الروبيديوم أنشط من البوتاسيوم: تفاعل أعنف ولهب بنفسجي محمر.'});
+R('Cs','H2O',{fx:['fire','bubbles','heat'],n:22,flame:'#7aa2ff',eat:1,eq:'2Cs + 2H₂O → 2CsOH + H₂↑',t:'السيزيوم من أنشط الفلزات: تفاعله مع الماء عنيف جداً.'});
+['Sr','Ba'].forEach(m=>R(m,'H2O',{fx:['bubbles'],n:8,eat:1,col:'#f2f2f8aa',eq:`${m} + 2H₂O → ${m}(OH)₂ + H₂↑`,t:'فلز قلوي أرضي: بيفور وبيطلّع هيدروجين.'}));
+R('Ca','HCl',{fx:['bubbles','heat'],n:14,eat:1,eq:'Ca + 2HCl → CaCl₂ + H₂↑',t:'الكالسيوم نشيط: فوران سريع وبيدوب في الحمض.'});
+R('Mn','HCl',{fx:['bubbles'],n:6,eat:1,eq:'Mn + 2HCl → MnCl₂ + H₂↑',t:'المنغنيز بيطرد الهيدروجين ببطء.'});
+R('Ni','HCl',{fx:['bubbles'],n:3,eat:1,col:'#a9d6a4',eq:'Ni + 2HCl → NiCl₂ + H₂↑',t:'النيكل بطيء: فقاعات قليلة ومحلول أخضر.'});
+['Ni','Mn'].forEach(m=>R(m,'CuSO4',{fx:['ppt'],ppt:'#b5651d',col:'#ffffff33',eat:1,eq:`${m} + CuSO₄ → ${m}SO₄ + Cu↓`,t:'المعدن أنشط من النحاس فبيطرده، ونحاس بني بيترسب.'}));
+R('Au','HCl',{fx:[],eq:'Au + HCl → لا يوجد تفاعل',t:'الذهب فلز نبيل: مش بيتأثر بالأحماض العادية.'});
+R('Ca','O2',{fx:['fire'],flame:'#ff6a3d',eq:'2Ca + O₂ → 2CaO',t:'لهب برتقالي محمر وبيتكوّن أكسيد الكالسيوم.'});
+R('O2','P',{fx:['fire','heat'],flame:'#ffffff',eq:'4P + 5O₂ → P₄O₁₀',t:'الفوسفور بيحترق بلهب أبيض ودخان أبيض.'});
+R('O2','S',{fx:['fire'],flame:'#5a7bff',eq:'S + O₂ → SO₂',t:'لهب أزرق وغاز ثاني أكسيد الكبريت (ريحته خانقة).'});
+R('H2','O2',{fx:['fire','heat'],flame:'#9fd2ff',eq:'2H₂ + O₂ → 2H₂O',t:'احتراق الهيدروجين بيدّي ماء وطاقة، مع قرقعة صغيرة.'});
+R('Cl2','K',{fx:['fire'],flame:'#c77dff',eq:'2K + Cl₂ → 2KCl',t:'البوتاسيوم والكلور بيكوّنوا كلوريد البوتاسيوم بلهب بنفسجي.'});
+R('S','Zn',{fx:['fire','heat'],flame:'#ffffff',eq:'Zn + S → ZnS',t:'تفاعل سريع بيطلّق حرارة وضوء، والناتج كبريتيد الخارصين.'});
+R('Cl2','KI',{fx:['color'],col:'#8a4b1a',eq:'Cl₂ + 2KI → 2KCl + I₂',t:'الكلور بيطرد اليود، واللون بيتحول للبني.'});
+const VC={H:1,Na:1,K:1,Ag:1,Ba:2,Ca:2,Mg:2,Zn:2,Cu:2,Fe:3,Pb:2},VA={Cl:1,NO3:1,SO4:2,CO3:2,OH:1,I:1,S:2,CrO4:2};
+const CD={H:'H⁺',Na:'Na⁺',K:'K⁺',Ag:'Ag⁺',Ba:'Ba²⁺',Ca:'Ca²⁺',Mg:'Mg²⁺',Zn:'Zn²⁺',Cu:'Cu²⁺',Fe:'Fe³⁺',Pb:'Pb²⁺'},AD={Cl:'Cl⁻',NO3:'NO₃⁻',SO4:'SO₄²⁻',CO3:'CO₃²⁻',OH:'OH⁻',I:'I⁻',S:'S²⁻',CrO4:'CrO₄²⁻'},AF={Cl:'Cl',NO3:'NO₃',SO4:'SO₄',CO3:'CO₃',OH:'OH',I:'I',S:'S',CrO4:'CrO₄'},PA=['NO3','SO4','CO3','OH','CrO4'];
+const NC={H:'هيدروجين (حمض)',Na:'صوديوم',K:'بوتاسيوم',Ag:'فضة',Ba:'باريوم',Ca:'كالسيوم',Mg:'ماغنسيوم',Zn:'خارصين',Cu:'نحاس',Fe:'حديد III',Pb:'رصاص'},NA={Cl:'كلوريد',NO3:'نترات',SO4:'كبريتات',CO3:'كربونات',OH:'هيدروكسيد',I:'يوديد',S:'كبريتيد',CrO4:'كرومات'},ACID={Cl:'هيدروكلوريك',NO3:'نيتريك',SO4:'كبريتيك',I:'هيدرويوديك'};
+const INS={'Ag+Cl':'#f4f4f8','Ag+I':'#f0e47a','Ag+CO3':'#e8e4a0','Ag+OH':'#7a5a3a','Ag+S':'#2b2b2e','Ag+CrO4':'#a23a2a','Ba+SO4':'#f7f7fb','Ba+CO3':'#f7f7fb','Ba+CrO4':'#e6d84a','Ca+CO3':'#f4f4f8','Mg+CO3':'#f4f4f8','Mg+OH':'#f4f4f8','Zn+CO3':'#f4f4f8','Zn+OH':'#f4f4f8','Zn+S':'#f1f1e8','Cu+CO3':'#4fb6a5','Cu+OH':'#3b82f6','Cu+S':'#2b2b2e','Cu+I':'#7a4a2a','Fe+OH':'#a8441a','Fe+CO3':'#a8441a','Fe+S':'#2b2b2e','Pb+Cl':'#f4f4f8','Pb+I':'#ffc400','Pb+SO4':'#f7f7fb','Pb+CO3':'#f4f4f8','Pb+OH':'#f4f4f8','Pb+S':'#2b2b2e','Pb+CrO4':'#f2c200'};
+const COLS={Cu:'#2f86dd',Fe:'#d9a21b',CrO4:'#e6d84a'},ION={HCl:['H','Cl'],H2SO4:['H','SO4'],NaOH:['Na','OH'],Na2CO3:['Na','CO3'],NaCl:['Na','Cl'],KI:['K','I'],CuSO4:['Cu','SO4'],AgNO3:['Ag','NO3'],PbNO3:['Pb','NO3'],BaCl2:['Ba','Cl'],FeCl3:['Fe','Cl']};
+Object.assign(VC,{Li:1,NH4:1,Sr:2,Al:3,Ni:2,Co:2,Mn:2,Fe2:2,Cr:3,Sn:2});
+Object.assign(VA,{Br:1,F:1,PO4:3,HCO3:1,Ac:1,MnO4:1,Cr2O7:2,SCN:1});
+Object.assign(CD,{Li:'Li⁺',NH4:'NH₄⁺',Sr:'Sr²⁺',Al:'Al³⁺',Ni:'Ni²⁺',Co:'Co²⁺',Mn:'Mn²⁺',Fe2:'Fe²⁺',Cr:'Cr³⁺',Sn:'Sn²⁺'});
+Object.assign(AD,{Br:'Br⁻',F:'F⁻',PO4:'PO₄³⁻',HCO3:'HCO₃⁻',Ac:'CH₃COO⁻',MnO4:'MnO₄⁻',Cr2O7:'Cr₂O₇²⁻',SCN:'SCN⁻'});
+Object.assign(AF,{Br:'Br',F:'F',PO4:'PO₄',HCO3:'HCO₃',Ac:'CH₃COO',MnO4:'MnO₄',Cr2O7:'Cr₂O₇',SCN:'SCN'});
+PA.push('PO4','HCO3','Ac','MnO4','Cr2O7','SCN');
+Object.assign(NC,{Li:'ليثيوم',NH4:'أمونيوم',Sr:'سترونشيوم',Al:'ألومنيوم',Ni:'نيكل',Co:'كوبالت',Mn:'منغنيز',Fe2:'حديد II',Cr:'كروم III',Sn:'قصدير'});
+Object.assign(NA,{Br:'بروميد',F:'فلوريد',PO4:'فوسفات',HCO3:'بيكربونات',Ac:'أسيتات',MnO4:'برمنجنات',Cr2O7:'دايكرومات',SCN:'ثيوسيانات'});
+Object.assign(ACID,{Br:'هيدروبروميك',PO4:'فوسفوريك',Ac:'أسيتيك (خل)'});
+Object.assign(COLS,{Ni:'#6fbf73',Co:'#e86a8a',Mn:'#e8c0d0',Fe2:'#9ccf9a',Cr:'#2e8b57',MnO4:'#8a1fa8',Cr2O7:'#f08a24'});
+Object.assign(ION,{NaHCO3:['Na','HCO3'],CH3COOH:['H','Ac']});
+Object.assign(INS,{'Ag+Br':'#e8e4b0','Pb+Br':'#f4f4f8','Ca+F':'#f4f4f8','Mg+F':'#f4f4f8','Pb+F':'#f4f4f8','Ag+Cr2O7':'#8a1f1a','Ag+SCN':'#f4f4f8','Pb+SCN':'#f4f4f8','Sr+SO4':'#f7f7fb','Sr+CO3':'#f4f4f8','Al+OH':'#f4f4f8','Al+CO3':'#f4f4f8','Al+S':'#f4f4f8','Ni+OH':'#6fbf73','Ni+CO3':'#9ccf8a','Ni+S':'#2b2b2e','Co+OH':'#8c7fd1','Co+CO3':'#d98aa8','Co+S':'#2b2b2e','Mn+OH':'#e8dccb','Mn+CO3':'#f0e0e8','Mn+S':'#f3b8b0','Fe2+OH':'#8fb58a','Fe2+CO3':'#b8c0a0','Fe2+S':'#2b2b2e','Cr+OH':'#6b9f7a','Cr+CO3':'#6b9f7a','Cr+S':'#6b9f7a','Sn+OH':'#f4f4f8','Sn+CO3':'#f4f4f8','Sn+S':'#7a5a3a'});
+Object.entries({Ag:'#e6c84a',Ba:'#f4f4f8',Ca:'#f4f4f8',Mg:'#f4f4f8',Zn:'#f4f4f8',Pb:'#f4f4f8',Al:'#f4f4f8',Sn:'#f4f4f8',Sr:'#f4f4f8',Li:'#f4f4f8',Cu:'#5aa9c9',Fe:'#e8e0b0',Ni:'#9ccf8a',Co:'#b06aa8',Mn:'#d9b8c8',Fe2:'#a9c4d8',Cr:'#4a8f5c'}).forEach(([c,col])=>INS[c+'+PO4']=col);
+const CN2={'#e8e4b0':'كريمي باهت','#e6c84a':'أصفر','#5aa9c9':'أزرق مخضر','#e8e0b0':'أصفر باهت','#9ccf8a':'أخضر فاتح','#6fbf73':'أخضر','#b06aa8':'بنفسجي','#d9b8c8':'وردي باهت','#8c7fd1':'أزرق بنفسجي','#d98aa8':'وردي','#e8dccb':'بيج باهت','#f0e0e8':'وردي باهت جداً','#f3b8b0':'وردي','#8fb58a':'أخضر رمادي','#b8c0a0':'أخضر رمادي فاتح','#a9c4d8':'أزرق باهت','#6b9f7a':'أخضر رمادي','#4a8f5c':'أخضر','#8a1f1a':'أحمر داكن','#b3121e':'أحمر دموي'};
+const GAS={'H+CO3':{parts:['H₂O','CO₂↑'],n:'ثاني أكسيد الكربون',t:'الحمض مع الكربونات بيطلّع غاز ثاني أكسيد الكربون.'},'H+HCO3':{parts:['H₂O','CO₂↑'],n:'ثاني أكسيد الكربون',t:'الحمض مع البيكربونات بيطلّع غاز ثاني أكسيد الكربون.'},'NH4+OH':{parts:['NH₃↑','H₂O'],n:'نشادر',t:'الأمونيوم مع القاعدة بيطلّع غاز النشادر (ريحته نفّاذة).'}},CXC={'Fe+SCN':'#b3121e'},CSY={Fe2:'Fe',NH4:'NH₄'};
+const gcd=(a,b)=>b?gcd(b,a%b):a,sub=n=>n>1?String.fromCharCode(8320+n):'';
+const F=(c,a)=>{const g=gcd(VC[c],VA[a]),nc=VA[a]/g,na=VC[c]/g,s=CSY[c]||c,cp=nc>1&&c=='NH4'?`(${s})${sub(nc)}`:s+sub(nc),ap=na>1&&PA.includes(a)?`(${AF[a]})${sub(na)}`:AF[a]+sub(na);return a=='Ac'&&na==1?AF[a]+cp:cp+ap};
+const NI=(c,a)=>{const g=gcd(VC[c],VA[a]),nc=VA[a]/g,na=VC[c]/g;return `${nc>1?nc:''}${CD[c]} + ${na>1?na:''}${AD[a]} → ${F(c,a)}↓`};
+const isU=k=>!!(I[k][4]&&I[k][4].u),ions=k=>isU(k)?[I[k][4].c,I[k][4].a]:ION[k];
+const lt=(h,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*t+255*(1-t)).toString(16).padStart(2,'0')).join('');
+function sol(x,y){
+ const p=ions(x),q=ions(y);if(!p||!q)return null;
+ const [c1,a1]=p,[c2,a2]=q,used=[],eq=[],tx=[],fx=[];let ppt=null,gas=0,xc=null;
+ [[c1,a2],[c2,a1]].forEach(([c,a])=>{
+  if(c=='H'&&a=='OH'){if(!fx.includes('heat'))fx.push('heat');used.push('H','OH');eq.push('H⁺ + OH⁻ → H₂O');tx.push('الحمض والقاعدة بيتعادلوا ويكوّنوا ماء مع حرارة.')}
+  else if(GAS[c+'+'+a]&&!(c=='H'&&a=='CO3')){const G=GAS[c+'+'+a],g=gcd(VC[c],VA[a]),u=VA[a]/g,v=VC[c]/g;gas=1;fx.push('bubbles');used.push(c,a);eq.push(`${u>1?u:''}${CD[c]} + ${v>1?v:''}${AD[a]} → ${G.parts.join(' + ')}`);tx.push(G.t)}
+  else if(c=='H'&&a=='CO3'){gas=1;fx.push('bubbles');used.push('H','CO3');eq.push('2H⁺ + CO₃²⁻ → H₂O + CO₂↑');tx.push('الحمض مع الكربونات بيطلّع غاز ثاني أكسيد الكربون.')}
+  else if(CXC[c+'+'+a]){used.push(c,a);xc=CXC[c+'+'+a];fx.push('color');eq.push(NI(c,a).replace('↓',''));tx.push('اتكوّن ناتج ملوّن ذايب في المحلول (مش راسب).')}
+  else if(INS[c+'+'+a]){ppt=ppt||INS[c+'+'+a];if(!fx.includes('ppt'))fx.push('ppt');used.push(c,a);eq.push(NI(c,a));tx.push(`راسب ${F(c,a)} اتكوّن لأنه ما بيدوبش في الماء.`)}
+ });
+ const nr=!fx.length;
+ const rem=[c1,a1,c2,a2].find(i=>COLS[i]&&!used.includes(i)),kk=[x,y].map(k=>isU(k)?I[k][4].k:2).reduce((s,v)=>s+v)/2;
+ const CN={'#f4f4f8':'أبيض','#f7f7fb':'أبيض','#f1f1e8':'أبيض','#f0e47a':'أصفر باهت','#e8e4a0':'أصفر باهت','#7a5a3a':'بني','#2b2b2e':'أسود','#a23a2a':'أحمر طوبي','#e6d84a':'أصفر','#4fb6a5':'أخضر مزرق','#3b82f6':'أزرق','#7a4a2a':'بني','#a8441a':'بني محمر','#ffc400':'أصفر ذهبي','#f2c200':'أصفر'};
+ const cn=(c,a)=>{const g=gcd(VC[c],VA[a]);return [VA[a]/g,VC[c]/g]};
+ const pp=[[c1,a2],[c2,a1]].map(([c,a])=>{const k=c=='H'&&a=='OH'?'w':GAS[c+'+'+a]?'g':CXC[c+'+'+a]?'x':INS[c+'+'+a]?'p':'a',f=F(c,a),n=`${NA[a]} ${NC[c]}`;
+  return k=='w'?{k,parts:['H₂O'],c:'#bfe3ff'}:k=='g'?{k,parts:GAS[c+'+'+a].parts,n:GAS[c+'+'+a].n||'ثاني أكسيد الكربون',c:'#e8f4ff'}:{k,parts:[f+(k=='p'?'↓':'')],n,f,c:k=='p'?INS[c+'+'+a]:k=='x'?CXC[c+'+'+a]:'#e8f0f8'}});
+ const r1=cn(c1,a1),r2=cn(c2,a2),q1=cn(c1,a2),q2=cn(c2,a1);let best=null;
+ for(let x1=1;x1<7;x1++)for(let x2=1;x2<7;x2++)for(let y1=1;y1<7;y1++)for(let y2=1;y2<7;y2++)if(x1*r1[0]==y1*q1[0]&&x2*r2[0]==y2*q2[0]&&x1*r1[1]==y2*q2[1]&&x2*r2[1]==y1*q1[1]&&(!best||x1+x2+y1+y2<best[0]))best=[x1+x2+y1+y2,x1,x2,y1,y2];
+ const [,x1,x2,y1,y2]=best||[0,1,1,1,1],cf=(k,s)=>(k>1?k:'')+s;
+ const full=`${cf(x1,F(c1,a1))} + ${cf(x2,F(c2,a2))} → ${pp[0].parts.map(s=>cf(y1,s)).join(' + ')} + ${pp[1].parts.map(s=>cf(y2,s)).join(' + ')}`;
+ const prods=pp.map(x=>({c:x.c,t:x.k=='p'?`راسب: ${x.n} (${x.f}) — لونه ${CN[x.c]||CN2[x.c]||'أبيض'}`:x.k=='g'?`غاز ${x.n} (${x.parts.find(s=>s.includes('↑')).replace('↑','')}) بيتصاعد`:x.k=='w'?'ماء H₂O':`ذايب في المحلول: ${x.n} (${x.f})`}));
+ return {fx,n:gas?8+4*kk:20+15*kk,ppt:ppt||undefined,col:nr?undefined:xc||(rem?COLS[rem]:'#ffffff33'),eq:nr?`${CD[c1]} + ${AD[a1]} + ${CD[c2]} + ${AD[a2]} → لا يوجد تفاعل (الأيونات كلها ذايبة)`:eq.join('<br>'),full:nr&&(c1==c2||a1==a2)?`${F(c1,a1)} + ${F(c2,a2)} → ${CD[c1]} + ${AD[a1]} + ${CD[c2]} + ${AD[a2]}`:full,prods,t:nr?'مفيش تفاعل ظاهر: أي مركّبات جديدة ممكن تتكوّن من تبادل الأيونات بتدوب في الماء، فالأيونات بتفضل سايبة في المحلول (مجرد خلط).'+([a1,a2].some(a=>a=='MnO4'||a=='Cr2O7')?' ملحوظة: المحاليل المؤكسدة (برمنجنات/دايكرومات) ممكن تتفاعل أكسدة واختزال، واللعبة مش بتحاكيها.':''):tx.join(' ')};
+}
+$('mc').innerHTML=Object.keys(VC).map(c=>`<option value="${c}">${CD[c]} ${NC[c]}</option>`).join('');
+$('ma').innerHTML=Object.keys(VA).map(a=>`<option value="${a}">${AD[a]} ${NA[a]}</option>`).join('');
+let uc=0;
+$('mb').onclick=()=>{
+ const c=$('mc').value,a=$('ma').value,k=+$('mk').value,m=$('mm'),lab=['مخفف','متوسط','مركّز'][k-1];
+ if(c=='H'&&a=='OH'){m.textContent='H⁺ مع OH⁻ بيكوّنوا ماء، مش محلول جديد.';return}
+ if(c=='H'&&!ACID[a]){m.textContent='الحمض ده مش ثابت كمحلول هنا. جرّب الكلوريد أو النترات أو الكبريتات أو اليوديد.';return}
+ if(INS[c+'+'+a]){m.textContent=`${F(c,a)} مابيدوبش في الماء (بيتكوّن كراسب)، فمش هينفع تعمل منه محلول. جرّب تكوّنه من خلط محلولين!`;return}
+ const key='u'+(++uc),f=F(c,a),col=COLS[c]||COLS[a];
+ I[key]=[(c=='H'?`حمض ${ACID[a]}`:`${NA[a]} ${NC[c]}`)+` (${lab})`,f,'l',col?lt(col,[.45,.75,1][k-1]):'#e8f0f855',{u:1,c,a,k}];
+ tab='u';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t=='u'));grid();
+ m.textContent=`جهّزت محلول ${f} (${lab}). هتلاقيه في تبويب «محاليلي».`;
+};
+Object.assign(I,{KMnO4:['برمنجنات بوتاسيوم','KMnO₄','l','#8a1fa8'],K2Cr2O7:['دايكرومات بوتاسيوم','K₂Cr₂O₇','l','#f08a24'],FeSO4:['كبريتات حديد II','FeSO₄','l','#9ccf9a'],SnCl2:['كلوريد قصدير II','SnCl₂','l','#e8f0f855']});
+Object.assign(ION,{KMnO4:['K','MnO4'],K2Cr2O7:['K','Cr2O7'],FeSO4:['Fe2','SO4'],SnCl2:['Sn','Cl']});
+const AS={Mg:13,Al:12,Mn:11,Zn:10,Cr:9,Fe:8,Co:7,Ni:6,Sn:5,Pb:4,Cu:2,Ag:1,Au:0},ME={Mg:'Mg',Al:'Al',Mn:'Mn',Zn:'Zn',Cr:'Cr',Fe:'Fe2',Co:'Co',Ni:'Ni',Sn:'Sn',Pb:'Pb',Cu:'Cu'},CM={Cu:'Cu',Ag:'Ag',Pb:'Pb',Zn:'Zn',Mg:'Mg',Fe2:'Fe',Ni:'Ni',Co:'Co',Mn:'Mn',Sn:'Sn',Al:'Al',Cr:'Cr'};
+const cnt=(c,a)=>{const g=gcd(VC[c],VA[a]);return [VA[a]/g,VC[c]/g]},cf2=(k,s)=>(k>1?k:'')+s,lcm=(a,b)=>a*b/gcd(a,b);
+function disp(x,y){
+ if(AS[x]===undefined||I[x][2]!='s'||!I[y]||I[y][2]!='l'||!ions(y))return null;
+ const [c,a]=ions(y),m=ME[x],v1=VC[m];
+ if(c=='H'){
+  if(AS[x]<=3)return {fx:[],eq:`${x} + H⁺ → لا يوجد تفاعل`,t:`${I[x][0]} أقل نشاطاً من الهيدروجين، فمش بيطرده من الحمض.`};
+  const g=gcd(2,v1),k=[2,2*v1,2,v1].map(z=>z/g);
+  return {fx:['bubbles','heat'],n:6+AS[x],eat:1,eq:`${cf2(k[0],x)} + ${k[1]}H⁺ → ${cf2(k[2],CD[m])} + ${cf2(k[3],'H₂')}↑`,t:`${I[x][0]} أنشط من الهيدروجين: بيطرده من الحمض فبيطلع غاز H₂ والمعدن بيدوب (أكسدة واختزال).`}}
+ const cm=CM[c];if(!cm)return null;
+ if(AS[x]<=AS[cm])return {fx:[],eq:`${x} + ${CD[c]} → لا يوجد تفاعل`,t:`${I[x][0]} أقل نشاطاً من ${I[cm][0]}، فمش قادر يطرده من محلوله.`};
+ const m2=lcm(v1,VC[c]),nx=m2/v1,nc=m2/VC[c],A=cnt(c,a),B=cnt(m,a);let b=null;
+ for(let p=1;p<8;p++)for(let q=1;q<8;q++)for(let r=1;r<8;r++)for(let s=1;s<9;s++)if(s==q*A[0]&&p==r*B[0]&&q*A[1]==r*B[1]&&(!b||p+q+r+s<b[0]))b=[p+q+r+s,p,q,r,s];
+ const [,p,q,r,s]=b||[0,1,1,1,1];
+ return {fx:['ppt'],n:55,ppt:I[cm][3],eat:1,col:COLS[m]||'#ffffff33',
+  eq:`${cf2(nx,x)} + ${cf2(nc,CD[c])} → ${cf2(nx,CD[m])} + ${cf2(nc,cm)}↓`,
+  full:`${cf2(p,x)} + ${cf2(q,F(c,a))} → ${cf2(r,F(m,a))} + ${cf2(s,cm)}↓`,
+  prods:[{c:I[cm][3],t:`راسب: فلز ${I[cm][0]} (${cm}) بيترسب`},{c:COLS[m]||'#e8f0f8',t:`ذايب في المحلول: ${NA[a]} ${NC[m]} (${F(m,a)})`}],
+  t:`${I[x][0]} أنشط من ${I[cm][0]}، فبيتأكسد وبيختزل أيونات ${I[cm][0]} لفلز (تفاعل إحلال: أكسدة واختزال).`}}
+const RDH={'a:MnO4':'MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O','a:Cr2O7':'Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O','c:Fe':'Fe³⁺ + e⁻ → Fe²⁺','c:Cu':'Cu²⁺ + e⁻ → Cu⁺'},OXH={'c:Fe2':'Fe²⁺ → Fe³⁺ + e⁻','c:Sn':'Sn²⁺ → Sn⁴⁺ + 2e⁻','a:I':'2I⁻ → I₂ + 2e⁻'},AG={'a:MnO4':'برمنجنات MnO₄⁻','a:Cr2O7':'دايكرومات Cr₂O₇²⁻','c:Fe':'حديد III (Fe³⁺)','c:Cu':'نحاس II (Cu²⁺)','c:Fe2':'حديد II (Fe²⁺)','c:Sn':'قصدير II (Sn²⁺)','a:I':'يوديد I⁻'};
+const RX=[
+['a:MnO4','c:Fe2','MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O','#f1e3a0','اللون البنفسجي بيختفي والمحلول بيبقى أصفر باهت (Fe³⁺).'],
+['a:MnO4','c:Sn','2MnO₄⁻ + 5Sn²⁺ + 16H⁺ → 2Mn²⁺ + 5Sn⁴⁺ + 8H₂O','#ffffff33','اللون البنفسجي بيختفي والمحلول بيبقى شفاف.'],
+['a:MnO4','a:I','2MnO₄⁻ + 10I⁻ + 16H⁺ → 2Mn²⁺ + 5I₂ + 8H₂O','#8a4b1a','البنفسجي بيروح وبيظهر لون بني من اليود I₂.'],
+['a:Cr2O7','c:Fe2','Cr₂O₇²⁻ + 6Fe²⁺ + 14H⁺ → 2Cr³⁺ + 6Fe³⁺ + 7H₂O','#4f9a5a','اللون البرتقالي بيتحول لأخضر (Cr³⁺).'],
+['a:Cr2O7','c:Sn','Cr₂O₇²⁻ + 3Sn²⁺ + 14H⁺ → 2Cr³⁺ + 3Sn⁴⁺ + 7H₂O','#4f9a5a','اللون البرتقالي بيتحول لأخضر (Cr³⁺).'],
+['a:Cr2O7','a:I','Cr₂O₇²⁻ + 6I⁻ + 14H⁺ → 2Cr³⁺ + 3I₂ + 7H₂O','#5a4a2a','اللون بيتحول لأخضر بني مع ظهور اليود.'],
+['c:Fe','a:I','2Fe³⁺ + 2I⁻ → 2Fe²⁺ + I₂','#8a4b1a','الأصفر بيتحول لبني بسبب اليود I₂.'],
+['c:Cu','a:I','2Cu²⁺ + 4I⁻ → 2CuI↓ + I₂','#8a4b1a','راسب أبيض من يوديد النحاس I في محلول بني من اليود.','#e8e4d0'],
+['c:Fe','c:Sn','2Fe³⁺ + Sn²⁺ → 2Fe²⁺ + Sn⁴⁺','#e8f0d8','اللون الأصفر بيروح لأن Fe³⁺ اتحول لـ Fe²⁺.']];
+function redox(x,y){
+ if(!ions(x)||!ions(y))return null;
+ const tg=k=>['c:'+ions(k)[0],'a:'+ions(k)[1]],X=tg(x),Y=tg(y);
+ for(const e of RX){const [o,r]=e;
+  if((X.includes(o)&&Y.includes(r))||(Y.includes(o)&&X.includes(r)))
+   return {fx:e[5]?['ppt','color']:['color'],n:35,ppt:e[5],col:e[3],full:e[2],l1:'المعادلة الأيونية الصافية',l2:'نصفا التفاعل',
+    eq:`${RDH[o]} (اختزال)<br>${OXH[r]} (أكسدة)`,
+    prods:[{c:e[3],t:`المؤكسِد: ${AG[o]} (اتختزل)`},{c:'#bfe3ff',t:`المختزِل: ${AG[r]} (اتأكسد)`}],
+    t:e[4]+' (التفاعل مكتوب في وسط حمضي، يعني بقطرات حمض كبريتيك مخفف.)'}}
+ return null}
+
+const isO=k=>!!(I[k][4]&&I[k][4].o),bk=k=>(I[k][4]&&I[k][4].b)||k;
+Object.assign(I,{
+HEXANE:['هكسان (ألكان)','C₆H₁₄','l','#f1e9b0cc',{o:1}],HEXENE:['هكسين (ألكين)','C₆H₁₂','l','#f1e9b0cc',{o:1}],
+CH4:['ميثان','CH₄','g','#c8dcec',{o:1}],C2H4:['إيثين (إيثيلين)','C₂H₄','g','#c8dcec',{o:1}],C2H2:['إيثاين (أسيتيلين)','C₂H₂','g','#c8dcec',{o:1}],
+EtOH:['إيثانول (كحول)','C₂H₅OH','l','#e8f0f855',{o:1}],CH3CHO:['إيثانال (ألدهيد)','CH₃CHO','l','#e8f0f855',{o:1}],ACE:['أسيتون (كيتون)','CH₃COCH₃','l','#e8f0f855',{o:1}],
+HCOOH:['حمض الفورميك','HCOOH','l','#e8f0f855',{o:1}],EtOAc:['أسيتات الإيثيل (إستر)','CH₃COOC₂H₅','l','#f1e9b0cc',{o:1}],
+PhOH:['فينول','C₆H₅OH','s','#f2d9d9',{o:1}],GLU:['جلوكوز','C₆H₁₂O₆','s','#f6f6f2',{o:1}],SUC:['سكروز (سكر المائدة)','C₁₂H₂₂O₁₁','s','#fafafa',{o:1}],
+STA:['نشا','(C₆H₁₀O₅)ₙ','s','#f3efe2',{o:1}],GLY:['جلايسين (حمض أميني)','NH₂CH₂COOH','s','#f4f4f4',{o:1}],OIL:['زيت نباتي (دهون)','ثلاثي الجلسريد','l','#e8d27a',{o:1}],
+FEH:['كاشف فهلنج','Fehling','l','#1f5fbf',{o:1}],TOL:['كاشف تولن','[Ag(NH₃)₂]⁺','l','#e8f0f855',{o:1}],BRW:['ماء البروم','Br₂(aq)','l','#e8892a',{o:1}],IOD:['محلول اليود','I₂/KI','l','#9a5a1a',{o:1}]});
+const O=(a,b,f,ty,t,x)=>{M[[a,b].sort().join('+')]=Object.assign({fx:[],full:f,l2:'نوع التفاعل',eq:ty,t},x||{})},P=(...a)=>a.map(([c,t])=>({c,t}));
+O('EtOH','CH3COOH','CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O','أسترة (Esterification)','حمض كربوكسيلي + كحول = إستر + ماء. بيحتاج حمض كبريتيك مركّز كحفّاز وتسخين، والإستر ريحته فواكه.',{fx:['smell','heat'],prods:P(['#f1e9b0','ناتج: أسيتات الإيثيل CH₃COOC₂H₅ (ريحة فواكه)'],['#bfe3ff','ماء H₂O'])});
+O('EtOH','K2Cr2O7','3CH₃CH₂OH + Cr₂O₇²⁻ + 8H⁺ → 3CH₃CHO + 2Cr³⁺ + 7H₂O','أكسدة كحول لألدهيد','الإيثانول بيتأكسد لإيثانال والدايكرومات البرتقالي بيتحول لأخضر (Cr³⁺)، وده أساس جهاز قياس الكحول في النفس.',{fx:['color','heat'],col:'#4f9a5a'});
+O('EtOH','KMnO4','5CH₃CH₂OH + 4MnO₄⁻ + 12H⁺ → 5CH₃COOH + 4Mn²⁺ + 11H₂O','أكسدة كحول لحمض','البرمنجنات بيأكسد الإيثانول لحمض الأسيتيك واللون البنفسجي بيختفي (وسط حمضي).',{fx:['color'],col:'#ffffff33'});
+O('CH3CHO','K2Cr2O7','3CH₃CHO + Cr₂O₇²⁻ + 8H⁺ → 3CH₃COOH + 2Cr³⁺ + 4H₂O','أكسدة ألدهيد لحمض','الألدهيد بيتأكسد بسهولة لحمض كربوكسيلي واللون بيتحول من برتقالي لأخضر.',{fx:['color'],col:'#4f9a5a'});
+O('ACE','K2Cr2O7','CH₃COCH₃ + Cr₂O₇²⁻ → لا يوجد تفاعل','كيتون (مقاوم للأكسدة)','الكيتونات مابتتأكسدش بسهولة، فاللون البرتقالي بيفضل. ده الفرق بين الألدهيد والكيتون.');
+O('CH3CHO','TOL','CH₃CHO + 2[Ag(NH₃)₂]⁺ + 3OH⁻ → CH₃COO⁻ + 2Ag↓ + 4NH₃ + 2H₂O','كاشف تولن (مرآة الفضة)','الألدهيد بيختزل أيونات الفضة لفضة فلزية بتلمّع الزجاج زي المرآة.',{fx:['ppt'],ppt:'#d9dde3',col:'#ffffff33'});
+O('GLU','TOL','RCHO + 2[Ag(NH₃)₂]⁺ + 3OH⁻ → RCOO⁻ + 2Ag↓ + 4NH₃ + 2H₂O','سكر مختزل (مرآة الفضة)','الجلوكوز فيه مجموعة ألدهيد فبيعمل مرآة فضة.',{fx:['ppt'],ppt:'#d9dde3',col:'#ffffff33'});
+O('ACE','TOL','CH₃COCH₃ + [Ag(NH₃)₂]⁺ → لا يوجد تفاعل','كيتون','الأسيتون مش بيختزل كاشف تولن.');
+O('GLU','FEH','RCHO + 2Cu²⁺ + 5OH⁻ → RCOO⁻ + Cu₂O↓ + 3H₂O','كاشف فهلنج (بالتسخين)','السكر المختزل بيحوّل الأزرق لراسب أحمر طوبي من أكسيد النحاس I.',{fx:['ppt','heat'],ppt:'#b5412a',col:'#7fb0e8'});
+O('CH3CHO','FEH','RCHO + 2Cu²⁺ + 5OH⁻ → RCOO⁻ + Cu₂O↓ + 3H₂O','كاشف فهلنج','نفس الراسب الأحمر الطوبي مع الألدهيد الأليفاتي.',{fx:['ppt','heat'],ppt:'#b5412a',col:'#7fb0e8'});
+O('FEH','SUC','C₁₂H₂₂O₁₁ + Cu²⁺ → لا يوجد تفاعل','سكر غير مختزل','السكروز مش بيختزل فهلنج (إلا بعد تحلله بالحمض).');
+O('IOD','STA','نشا + I₂ → معقد النشا واليود (أزرق مائل للأسود)','اختبار النشا','اللون بيتحول لأزرق غامق مائل للأسود، وده اختبار النشا المعروف.',{fx:['color'],col:'#1a1f4a'});
+O('BRW','HEXENE','C₆H₁₂ + Br₂ → C₆H₁₂Br₂','إضافة (كشف رابطة مزدوجة)','ماء البروم البرتقالي بيفقد لونه لأن الرابطة المزدوجة بتضيف البروم.',{fx:['color'],col:'#ffffff33'});
+O('BRW','C2H4','C₂H₄ + Br₂ → C₂H₄Br₂','إضافة','اللون البرتقالي بيختفي بسرعة (الإيثين بيتحول لثنائي برومو إيثان).',{fx:['color'],col:'#ffffff33'});
+O('BRW','C2H2','C₂H₂ + 2Br₂ → C₂H₂Br₄','إضافة (رابطة ثلاثية)','الإيثاين بيضيف جزيئين بروم واللون بيختفي.',{fx:['color'],col:'#ffffff33'});
+O('BRW','HEXANE','C₆H₁₄ + Br₂ → لا يوجد تفاعل (في الظلام)','ألكان مشبع','الألكان المشبع مابيتفاعلش مع ماء البروم من غير ضوء فوق بنفسجي، فاللون البرتقالي بيفضل.',{col:'linear-gradient(#f1e9b0 0 38%,#e8892a 38% 100%)'});
+O('HEXENE','KMnO4','3C₆H₁₂ + 2MnO₄⁻ + 4H₂O → 3C₆H₁₂(OH)₂ + 2MnO₂↓ + 2OH⁻','اختبار بيير (أكسدة الألكين)','البنفسجي بيختفي وبيظهر راسب بني من MnO₂، دليل على وجود رابطة مزدوجة.',{fx:['ppt','color'],ppt:'#5a3a1a',col:'#ffffff33'});
+O('C2H4','KMnO4','3C₂H₄ + 2MnO₄⁻ + 4H₂O → 3HOCH₂CH₂OH + 2MnO₂↓ + 2OH⁻','أكسدة الألكين','البنفسجي بيختفي وبيترسب MnO₂ البني.',{fx:['ppt','color'],ppt:'#5a3a1a',col:'#ffffff33'});
+O('HEXANE','KMnO4','C₆H₁₄ + MnO₄⁻ → لا يوجد تفاعل','ألكان مشبع','الألكان مقاوم للأكسدة، والبنفسجي بيفضل.',{col:'linear-gradient(#f1e9b0 0 38%,#8a1fa8 38% 100%)'});
+[['EtOH','C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O','#6ea8ff','الإيثانول بيحترق بلهب أزرق باهت'],['CH4','CH₄ + 2O₂ → CO₂ + 2H₂O','#5a8cff','الميثان (الغاز الطبيعي) بيحترق بلهب أزرق'],['C2H2','2C₂H₂ + 5O₂ → 4CO₂ + 2H₂O','#ffd24a','لهب أبيض مصفر شديد الحرارة'],['HEXANE','2C₆H₁₄ + 19O₂ → 12CO₂ + 14H₂O','#ff9a3c','لهب برتقالي مدخّن'],['C2H4','C₂H₄ + 3O₂ → 2CO₂ + 2H₂O','#ffb23e','لهب مضيء']].forEach(([k,f,c,t])=>O(k,'O2',f,'احتراق كامل',t+'، وبيطلع ثاني أكسيد الكربون وماء مع حرارة.',{fx:['fire','heat'],flame:c}));
+O('HCOOH','NaOH','HCOOH + NaOH → HCOONa + H₂O','تعادل (حمض كربوكسيلي + قاعدة)','حمض عضوي + قاعدة = ملح عضوي + ماء مع حرارة.',{fx:['heat']});
+O('HCOOH','NaHCO3','HCOOH + NaHCO₃ → HCOONa + H₂O + CO₂↑','حمض + بيكربونات','الأحماض العضوية بتفور مع البيكربونات.',{fx:['bubbles'],n:12});
+O('HCOOH','Mg','2HCOOH + Mg → (HCOO)₂Mg + H₂↑','حمض + فلز','المغنيسيوم بيطرد الهيدروجين من الحمض العضوي.',{fx:['bubbles'],n:8,eat:1});
+O('FeCl3','PhOH','Fe³⁺ + 6C₆H₅OH → [Fe(OC₆H₅)₆]³⁻ + 6H⁺','اختبار الفينول','لون بنفسجي مميز بيكشف الفينول مع كلوريد الحديد III.',{fx:['color'],col:'#6a3fa8'});
+O('BRW','PhOH','C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ + 3HBr','استبدال (بروم)','راسب أبيض من 2,4,6-تريبرومو فينول واللون البرتقالي بيختفي.',{fx:['ppt'],ppt:'#f7f7fb',col:'#ffffff33'});
+O('NaOH','PhOH','C₆H₅OH + NaOH → C₆H₅ONa + H₂O','تعادل (الفينول حمضي)','الفينول حمض ضعيف فبيدوب في الصودا ويكوّن فينوكسيد الصوديوم.',{fx:['heat']});
+O('EtOAc','NaOH','CH₃COOC₂H₅ + NaOH → CH₃COONa + C₂H₅OH','تحلل قلوي للإستر','الإستر بيتحلل لملح الحمض وكحول، وريحة الفواكه بتروح.',{fx:['heat']});
+O('NaOH','OIL','C₃H₅(OCOR)₃ + 3NaOH → C₃H₅(OH)₃ + 3RCOONa','تصبّن (صناعة الصابون)','الدهن أو الزيت مع القلوي بيدّي جلسرين وصابون.',{fx:['color','heat'],col:'#f2ecc8',prods:P(['#f2ecc8','صابون RCOONa'],['#e8f0f8','جلسرين C₃H₅(OH)₃'])});
+O('GLY','NaOH','NH₂CH₂COOH + NaOH → NH₂CH₂COONa + H₂O','حمض أميني + قاعدة','مجموعة الحمض بتتعادل مع القاعدة.',{fx:['heat']});
+O('GLY','HCl','NH₂CH₂COOH + HCl → ⁺H₃NCH₂COOH Cl⁻','حمض أميني + حمض','مجموعة الأمين بتاخد بروتون وبيتكوّن ملح أمونيوم.');
+O('EtOH','Na','2C₂H₅OH + 2Na → 2C₂H₅ONa + H₂↑','كحول + فلز نشيط','الصوديوم بيتفاعل ببطء مع الإيثانول ويطلع هيدروجين.',{fx:['bubbles'],n:6,eat:1});
+O('EtOH','H2O','C₂H₅OH + H₂O → محلول متجانس','امتزاج','الإيثانول بيمتزج مع الماء بأي نسبة (روابط هيدروجينية).');
+O('GLU','H2O','C₆H₁₂O₆(s) → C₆H₁₂O₆(aq)','ذوبان','الجلوكوز بيدوب في الماء من غير تفاعل كيميائي.');
+O('SUC','H2O','C₁₂H₂₂O₁₁(s) → C₁₂H₂₂O₁₁(aq)','ذوبان','السكر بيدوب في الماء من غير تفاعل كيميائي.');
+O('H2SO4','SUC','C₁₂H₂₂O₁₁ → 12C + 11H₂O (بحمض مركّز)','نزع الماء','الحمض الكبريتيك المركّز بينزع الماء من السكر فبيطلع كربون أسود وحرارة وبخار (تجربة خطرة في الواقع).',{fx:['color','heat'],col:'#1a1a1a'});
+O('CH4','Cl2','CH₄ + Cl₂ → CH₃Cl + HCl','استبدال (بوجود ضوء فوق بنفسجي)','الألكان بيتفاعل مع الكلور بالضوء، واللون الأخضر للكلور بيخف.');
+Object.assign(I,{
+MeOH:['ميثانول (كحول ميثيلي – سام)','CH₃OH','l','#e8f0f855',{o:1}],PrOH:['1-بروبانول','CH₃CH₂CH₂OH','l','#e8f0f855',{o:1}],iPrOH:['2-بروبانول (أيزوبروبانول)','(CH₃)₂CHOH','l','#e8f0f855',{o:1}],tBuOH:['ثالثي بيوتانول','(CH₃)₃COH','l','#e8f0f855',{o:1}],
+GLYC:['جلسرين (جلسرول)','C₃H₅(OH)₃','l','#eef0e8aa',{o:1}],EG:['إيثيلين جليكول (سام)','HOCH₂CH₂OH','l','#e8f0f855',{o:1}],YEA:['خميرة (إنزيم الزيميز)','Zymase','s','#e8d9b0',{o:1}],
+C2H3Cl:['كلوريد الفينيل','CH₂=CHCl','g','#c8dcec',{o:1}],C3H6:['بروبين','CH₃CH=CH₂','g','#c8dcec',{o:1}]});
+[['MeOH','2CH₃OH + 2Na → 2CH₃ONa + H₂↑',8,'الأسرع تفاعلاً (كحول أولي صغير)'],['PrOH','2CH₃CH₂CH₂OH + 2Na → 2CH₃CH₂CH₂ONa + H₂↑',5,'أبطأ من الإيثانول'],['iPrOH','2(CH₃)₂CHOH + 2Na → 2(CH₃)₂CHONa + H₂↑',4,'كحول ثانوي: تفاعله أبطأ'],['tBuOH','2(CH₃)₃COH + 2Na → 2(CH₃)₃CONa + H₂↑',2,'كحول ثالثي: أبطأ كحول'],['GLYC','2C₃H₅(OH)₃ + 6Na → 2C₃H₅(ONa)₃ + 3H₂↑',4,'فيه ثلاث مجموعات هيدروكسيل'],['EG','HOCH₂CH₂OH + 2Na → NaOCH₂CH₂ONa + H₂↑',4,'فيه مجموعتين هيدروكسيل']].forEach(([k,f,n,t])=>O(k,'Na',f,'كحول + فلز نشيط','الصوديوم بيطرد الهيدروجين من مجموعة الهيدروكسيل ('+t+').',{fx:['bubbles'],n,eat:1}));
+O('MeOH','O2','2CH₃OH + 3O₂ → 2CO₂ + 4H₂O','احتراق كامل','الميثانول بيحترق بلهب أزرق باهت شبه شفاف. وهو سام جداً: ممنوع شربه أو شمّه (بيسبب العمى).',{fx:['fire','heat'],flame:'#7aa8ff'});
+['PrOH','iPrOH'].forEach(k=>O(k,'O2','2C₃H₇OH + 9O₂ → 6CO₂ + 8H₂O','احتراق كامل','بيحترق بلهب أزرق مائل للأصفر وبيطلع ثاني أكسيد الكربون وماء.',{fx:['fire','heat'],flame:'#8fb4ff'}));
+O('K2Cr2O7','MeOH','3CH₃OH + Cr₂O₇²⁻ + 8H⁺ → 3HCHO + 2Cr³⁺ + 7H₂O','أكسدة كحول أولي لألدهيد','الميثانول بيتأكسد لميثانال (فورمالدهيد) واللون بيتحول لأخضر.',{fx:['color'],col:'#4f9a5a'});
+O('K2Cr2O7','PrOH','3CH₃CH₂CH₂OH + Cr₂O₇²⁻ + 8H⁺ → 3CH₃CH₂CHO + 2Cr³⁺ + 7H₂O','أكسدة كحول أولي لألدهيد','الكحول الأولي بيتأكسد لألدهيد واللون بيتحول لأخضر.',{fx:['color'],col:'#4f9a5a'});
+O('K2Cr2O7','iPrOH','3(CH₃)₂CHOH + Cr₂O₇²⁻ + 8H⁺ → 3CH₃COCH₃ + 2Cr³⁺ + 7H₂O','أكسدة كحول ثانوي لكيتون','الكحول الثانوي بيتأكسد لكيتون (أسيتون) واللون بيتحول لأخضر.',{fx:['color'],col:'#4f9a5a'});
+O('K2Cr2O7','tBuOH','(CH₃)₃COH + Cr₂O₇²⁻ → لا يوجد تفاعل','كحول ثالثي (مقاوم للأكسدة)','الكحول الثالثي مفيهوش هيدروجين على كربون الهيدروكسيل فمش بيتأكسد، واللون البرتقالي بيفضل.');
+O('CH3COOH','MeOH','CH₃COOH + CH₃OH ⇌ CH₃COOCH₃ + H₂O','أسترة','بيتكوّن أسيتات الميثيل وماء، بوجود حمض كبريتيك مركّز وتسخين.',{fx:['smell','heat'],prods:P(['#f1e9b0','أسيتات الميثيل CH₃COOCH₃'],['#bfe3ff','ماء H₂O'])});
+O('CH3COOH','PrOH','CH₃COOH + CH₃CH₂CH₂OH ⇌ CH₃COOCH₂CH₂CH₃ + H₂O','أسترة','بيتكوّن أسيتات البروبيل (ريحة كمثرى) وماء، بحفّاز حمضي وتسخين.',{fx:['smell','heat'],prods:P(['#f1e9b0','أسيتات البروبيل (ريحة كمثرى)'],['#bfe3ff','ماء H₂O'])});
+O('EtOH','H2SO4','CH₃CH₂OH → CH₂=CH₂ + H₂O (H₂SO₄ مركّز، 170°م)','نزع ماء (تحضير الإيثين)','الحمض المركّز بينزع الماء من الإيثانول عند 170°م فبيطلع غاز الإيثين. وعند 140°م بيتكوّن إيثير إيثيلي: 2C₂H₅OH → C₂H₅OC₂H₅ + H₂O.',{fx:['bubbles','heat'],n:6});
+O('GLU','YEA','C₆H₁₂O₆ →(زيميز) 2C₂H₅OH + 2CO₂','تخمّر كحولي','الخميرة بتحوّل الجلوكوز لإيثانول وثاني أكسيد الكربون (الفقاعات).',{fx:['bubbles','heat'],n:7,prods:P(['#e8f0f8','إيثانول C₂H₅OH'],['#e8f4ff','ثاني أكسيد الكربون CO₂'])});
+['MeOH','PrOH','iPrOH','tBuOH','GLYC','EG'].forEach(k=>O(k,'H2O',I[k][1]+' + H₂O → محلول متجانس','امتزاج','الكحولات القصيرة والمتعددة الهيدروكسيل بتمتزج بالماء (روابط هيدروجينية).'));
+const POLY={C2H4:{fx:[],full:'n CH₂=CH₂ → (−CH₂−CH₂−)ₙ',l2:'نوع التفاعل',eq:'بلمرة بالإضافة',t:'جزيئات الإيثين بتتجمّع في سلسلة طويلة: بولي إيثيلين (بلاستيك الأكياس) بالضغط والحرارة والحفّاز.',prods:P(['#e8f0f8','بولي إيثيلين (−CH₂−CH₂−)ₙ'])},
+C2H3Cl:{fx:[],full:'n CH₂=CHCl → (−CH₂−CHCl−)ₙ',l2:'نوع التفاعل',eq:'بلمرة بالإضافة',t:'كلوريد الفينيل بيتبلمر لبولي كلوريد الفينيل PVC (مواسير وأرضيات).',prods:P(['#e8f0f8','PVC (−CH₂−CHCl−)ₙ'])},
+C3H6:{fx:[],full:'n CH₃CH=CH₂ → (−CH₂−CH(CH₃)−)ₙ',l2:'نوع التفاعل',eq:'بلمرة بالإضافة',t:'البروبين بيتبلمر لبولي بروبيلين (أوعية وألياف).',prods:P(['#e8f0f8','بولي بروبيلين'])}};
+Object.assign(I,{
+EtNH2:['إيثيل أمين (أمين أولي)','CH₃CH₂NH₂','l','#e8f0f855',{o:1}],UREA:['يوريا (أميد)','CO(NH₂)₂','s','#f8f8f8',{o:1}],ACAM:['أسيتاميد (أميد)','CH₃CONH₂','s','#f6f6f2',{o:1}],
+ALB:['زلال البيض (بروتين)','Albumin','l','#f4f1e0cc',{o:1}],FAT:['دهن حيواني (مشبع)','ثلاثي جلسريد مشبع','s','#f4f0dc',{o:1}],
+SOAP:['صابون','RCOONa','s','#f3efe0',{o:1}],DET:['منظّف صناعي','R–C₆H₄SO₃Na','s','#e8eef6',{o:1}]});
+O('EtNH2','HCl','CH₃CH₂NH₂ + HCl → CH₃CH₂NH₃⁺Cl⁻','تكوين ملح (الأمين قاعدة)','الأمين قاعدة ضعيفة بتتعادل مع الحمض وبيتكوّن ملح أمونيوم عضوي مع حرارة.',{fx:['heat']});
+O('EtNH2','H2SO4','2CH₃CH₂NH₂ + H₂SO₄ → (CH₃CH₂NH₃)₂SO₄','تكوين ملح','الأمين بيتعادل مع الحمض الكبريتيك وبيطلّع حرارة.',{fx:['heat']});
+O('EtNH2','CH3COOH','CH₃CH₂NH₂ + CH₃COOH → CH₃CH₂NH₃⁺ CH₃COO⁻','تعادل (أمين + حمض كربوكسيلي)','الأمين القاعدي بيتعادل مع الحمض الكربوكسيلي ويكوّن ملح.',{fx:['heat']});
+O('EtNH2','PP','CH₃CH₂NH₂ + H₂O ⇌ CH₃CH₂NH₃⁺ + OH⁻','الأمين = قاعدة ضعيفة','الأمين بيدّي وسط قلوي، فالفينولفثالين بيبقى وردي.',{fx:['color'],col:'#ff3fa4'});
+O('CuSO4','EtNH2','Cu²⁺ + 4CH₃CH₂NH₂ → [Cu(CH₃CH₂NH₂)₄]²⁺','تكوين أيون معقد','الأمين بيكوّن معقد أزرق غامق مع أيونات النحاس.',{fx:['color'],col:'#243fb8'});
+O('NaOH','UREA','CO(NH₂)₂ + 2NaOH → Na₂CO₃ + 2NH₃↑','تحلل قلوي للأميد','اليوريا بتتحلل بالقلوي والتسخين وبيتصاعد النشادر (ريحة نفّاذة).',{fx:['bubbles','smell','heat'],n:7});
+O('H2O','UREA','CO(NH₂)₂(s) → CO(NH₂)₂(aq)','ذوبان (ماص للحرارة)','اليوريا بتدوب بسهولة، وبيحصل تبريد للمحلول.');
+O('ACAM','NaOH','CH₃CONH₂ + NaOH → CH₃COONa + NH₃↑','تحلل قلوي للأميد','الأسيتاميد بيتحلل بالقلوي والتسخين لأسيتات الصوديوم ونشادر.',{fx:['bubbles','smell','heat'],n:6});
+O('ACAM','HCl','CH₃CONH₂ + HCl + H₂O → CH₃COOH + NH₄Cl','تحلل حمضي للأميد','بالتسخين مع حمض مخفف بيتحلل لحمض الأسيتيك وملح أمونيوم.',{fx:['heat']});
+O('ALB','FEH','بروتين + Cu²⁺ (وسط قلوي) → معقد بنفسجي','اختبار البيوريت','الرابطة الببتيدية بتكوّن معقد بنفسجي مع النحاس في الوسط القلوي، وده كشف البروتين.',{fx:['color'],col:'#7a4fb0'});
+O('ALB','EtOH','بروتين ذائب → بروتين متجلّط↓','تغيّر الطبيعة (Denaturation)','الكحول بيغيّر تركيب البروتين فبيتجلّط ويترسب أبيض.',{fx:['ppt'],ppt:'#f7f7fb',col:'#ffffff55'});
+O('ALB','HCl','بروتين ذائب →(H⁺) بروتين متجلّط↓','تغيّر الطبيعة بالحمض','الحمض بيغيّر تركيب البروتين فبيتجلّط.',{fx:['ppt'],ppt:'#f7f7fb',col:'#ffffff55'});
+O('ALB','PbNO3','بروتين + Pb²⁺ → بروتينات الرصاص↓','ترسيب بالفلزات الثقيلة','أملاح الفلزات الثقيلة بترسّب البروتين، وده سبب سمّيتها.',{fx:['ppt'],ppt:'#f1eee0',col:'#ffffff55'});
+O('BRW','OIL','زيت غير مشبع + Br₂ → مشتق بروم مشبع','كشف عدم التشبع في الزيوت','الزيوت النباتية غير مشبعة فبتفقد لون ماء البروم.',{fx:['color'],col:'linear-gradient(#e8d27a 0 38%,#ffffff55 38% 100%)'});
+O('BRW','FAT','دهن مشبع + Br₂ → لا يوجد تفاعل','دهن مشبع','الدهون المشبعة مابتفقدش لون ماء البروم.');
+O('H2','OIL','زيت (غير مشبع) + H₂ →(Ni، حرارة) دهن مشبع','هدرجة الزيوت (السمن الصناعي)','إضافة الهيدروجين بحفّاز النيكل بيحوّل الزيت السائل لدهن صلب (سمن صناعي).');
+O('NaOH','FAT','C₃H₅(OCOR)₃ + 3NaOH → C₃H₅(OH)₃ + 3RCOONa','تصبّن','الدهن بيتصبّن بالقلوي زي الزيت وبيدّي صابون وجلسرين.',{fx:['color','heat'],col:'#f2ecc8'});
+O('OIL','SOAP','زيت + صابون → مستحلب (Emulsion)','المستحلب','جزيئات الصابون بتحيط بقطرات الزيت وبتخليه يتعلّق في الماء، فالمحلول بيبقى لبني.',{fx:['color'],col:'#f1ecd6'});
+O('H2O','SOAP','RCOONa → RCOO⁻ + Na⁺','ذوبان ورغوة','الصابون بيدوب وبيعمل رغوة.',{fx:['bubbles'],n:6});
+O('DET','H2O','R–C₆H₄SO₃Na → R–C₆H₄SO₃⁻ + Na⁺','ذوبان ورغوة','المنظّف الصناعي بيدوب وبيعمل رغوة.',{fx:['bubbles'],n:6});
+O('HCl','SUC','C₁₂H₂₂O₁₁ + H₂O →(H⁺) C₆H₁₂O₆ (جلوكوز) + C₆H₁₂O₆ (فركتوز)','تحلل مائي للسكروز','الحمض المخفف بيحلل السكروز لجلوكوز وفركتوز (سكرين مختزلين)، وبعدها يدّي نتيجة موجبة مع فهلنج.');
+O('HCl','STA','(C₆H₁₀O₅)ₙ + nH₂O →(H⁺) nC₆H₁₂O₆','تحلل مائي للنشا','الحمض بيحلل النشا لجلوكوز بالتسخين.');
+function soapRx(x,y){
+ const sd=['SOAP','DET'],a=sd.includes(bk(x))?x:sd.includes(bk(y))?y:null;if(!a)return null;
+ const b=a==x?y:x,ka=bk(a);if(!ions(b))return null;
+ const [c,an]=ions(b);
+ if(c=='Ca'||c=='Mg'){
+  if(ka=='DET')return {fx:[],eq:'منظّف صناعي في ماء عسر',full:`R–C₆H₄SO₃Na + ${CD[c]} → لا يوجد راسب`,l2:'نوع التفاعل',t:'المنظّف الصناعي مابيترسبش مع أيونات الكالسيوم والماغنسيوم، عشان كده بيشتغل في الماء العسر.'};
+  const [nc]=cnt(c,an),co=2/cnt('Na',an)[0];
+  return {fx:['ppt'],n:45,ppt:'#f4f4f8',col:'#ffffff55',eq:'عسر الماء: صابون + Ca²⁺/Mg²⁺',full:`2RCOONa + ${F(c,an)} → (RCOO)₂${c}↓ + ${cf2(co,F('Na',an))}`,l2:'نوع التفاعل',t:'الصابون بيكوّن رغوة قليلة وراسب (رغوة الصابون الجيرية) مع الماء العسر، لأن أملاح الكالسيوم والماغنسيوم للأحماض الدهنية مابتدوبش.',prods:P(['#f4f4f8','راسب: صابون الكالسيوم/الماغنسيوم (RCOO)₂'+c])};}
+ if(c=='H'&&ka=='SOAP'){const k=cnt('H',an)[0];
+  return {fx:['ppt'],n:40,ppt:'#f4efe0',col:'#ffffff55',eq:'صابون + حمض → حمض دهني',full:`${cf2(k,'RCOONa')} + ${F('H',an)} → ${cf2(k,'RCOOH')}↓ + ${F('Na',an)}`,l2:'نوع التفاعل',t:'الحمض بيحرّر الحمض الدهني اللي مابيدوبش في الماء فبيترسب (الصابون ما بيشتغلش في وسط حمضي).'};}
+ return null}
+const NP=k=>{const e=I[k][4]||{};return e.v?e.v=='HEXANE':['HEXANE','HEXENE','OIL','EtOAc'].includes(k)},PL=k=>{const e=I[k][4]||{};return e.v?e.v!='HEXANE':(['FEH','TOL','BRW','IOD'].includes(k)||(I[k][2]=='l'&&!isO(k)))};
+function lay(a,b){const n=NP(a)?a:NP(b)?b:null,p=n==a?b:a;
+ if(!n||NP(p)||!PL(p))return null;
+ const pc=I[p][3].length==7?I[p][3]:'#bfe3ffcc';
+ return {fx:[],col:`linear-gradient(#f1e9b0 0 38%,${pc} 38% 100%)`,eq:`${I[a][1]} + ${I[b][1]} → طبقتين (لا يمتزجان)`,t:'المركّب غير القطبي (هكسان/زيت/إستر) ما بيدوبش في الماء القطبي، فبيتكوّن طبقتين والعضوي الأخف بيطفو فوق.',prods:P(['#f1e9b0','الطبقة العلوية: '+I[n][0]],[pc,'الطبقة السفلية: '+I[p][0]])}}
+const OSOL=['EtNH2','UREA','ACAM','SOAP','DET','MeOH','PrOH','iPrOH','tBuOH','GLYC','EG','EtOH','CH3CHO','ACE','HCOOH','EtOAc','PhOH','GLU','SUC','GLY','OIL','HEXANE','HEXENE'],POL={EtNH2:1,UREA:1,ACAM:1,SOAP:1,DET:1,MeOH:1,PrOH:1,iPrOH:1,tBuOH:1,GLYC:1,EG:1,EtOH:1,CH3CHO:1,ACE:1,HCOOH:1,PhOH:1,GLU:1,SUC:1,GLY:1,EtOAc:0,OIL:0,HEXANE:0,HEXENE:0},SV={H2O:'ماء',EtOH:'إيثانول',HEXANE:'هكسان'};
+$('oc').innerHTML=OSOL.map(k=>`<option value="${k}">${I[k][1]} ${I[k][0]}</option>`).join('');
+let ocnt=0;
+$('ob').onclick=()=>{
+ const s=$('oc').value,v=$('ov').value,k=+$('ok').value,m=$('om'),lab=['مخفف','متوسط','مركّز'][k-1];
+ if(s==v){m.textContent='المذاب والمذيب نفس المادة!';return}
+ if(v!='EtOH'&&POL[s]!=(v=='H2O'?1:0)){m.textContent=POL[s]?'المركّب القطبي ده مابيدوبش في الهكسان (غير قطبي). جرّب الماء أو الإيثانول.':'المركّب غير القطبي ده مابيدوبش في الماء (هيكوّن طبقتين). جرّبه في الهكسان أو الإيثانول، أو اخلطه مع الماء من الرف.';return}
+ const key='o'+(++ocnt);
+ I[key]=['محلول '+I[s][0]+' في '+SV[v]+' ('+lab+')',I[s][1],'l',v=='HEXANE'?'#f1e9b0cc':'#e8f0f855',{o:1,b:s,v,k}];
+ tab='o';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t=='o'));grid();
+ m.textContent='جهّزت '+I[key][0]+'. لقيته في تبويب «عضوية».';
+};
+const TITLE={smell:'👃 ريحة مميزة',fire:'🔥 اشتعال',bubbles:'💨 غاز بيتصاعد',ppt:'🌧️ راسب اتكوّن',color:'🎨 تغيّر لون',heat:'🌡️ حرارة اتطلعت'};
+let sel=[],busy=0,tab='e';
+const found=new Set(),N=Object.keys(M).length;
+function score(){$('score').textContent=`اكتشفت ${found.size} من ${N} تفاعل`}
+function grid(){
+ $('grid').innerHTML=Object.keys(I).filter(k=>{const q=$('q').value.trim().toLowerCase();return (q?true:tab=='o'?(isO(k)||k=='CH3COOH'):tab=='u'?isU(k):tab=='l'?I[k][2]=='l'&&!isU(k)&&!isO(k):I[k][2]!='l'&&!isO(k))&&(I[k][0]+I[k][1]+k).toLowerCase().includes(q)}).sort((a,b)=>(Z[a]||0)-(Z[b]||0)).map(k=>`<button class="it" data-k="${k}"><s style="background:${I[k][3]}"></s><small>${Z[k]||''}</small><b>${I[k][1]}</b><span>${I[k][0]}</span></button>`).join('');}
+function render(){
+ [0,1].forEach(i=>$('s'+i).textContent=sel[i]?I[sel[i]][1]:'؟');
+ const ls=sel.filter(k=>I[k][2]=='l'),ss=sel.filter(k=>I[k][2]=='s'),gs=sel.filter(k=>I[k][2]=='g');
+ const L=$('liquid');L.style.height=ls.length?'58%':'0';
+ L.style.background=ls.length?(ls.map(k=>I[k][3]).find(c=>c.length==7)||I[ls[0]][3]):'transparent';
+ $('chunks').innerHTML=ss.map(k=>`<i style="background:${I[k][3]}"></i>`).join('');$('chunks').style.opacity=1;
+ $('haze').style.background=gs.length?I[gs[0]][3]+'44':'transparent';
+ $('ppt').style.height='0';$('fx').innerHTML='';$('flame').classList.remove('on');
+}
+function sp(c,css,life){const d=document.createElement('i');d.className=c;d.style.cssText=css;$('fx').appendChild(d);setTimeout(()=>d.remove(),life)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function bubbles(n){let t=0;const iv=setInterval(()=>{for(let i=0;i<n/3;i++){const s=rnd(5,13);sp('b',`left:${rnd(12,85)}%;width:${s}px;height:${s}px;--d:${rnd(1,1.8)}s`,2000)}if(++t>14)clearInterval(iv)},280)}
+function ppt(c,n){for(let i=0;i<n;i++)setTimeout(()=>sp('p',`left:${rnd(12,85)}%;background:${c};--d:${rnd(1.2,2.2)}s`,2300),i*40);setTimeout(()=>{$('ppt').style.background=c;$('ppt').style.height='17%';$('ppt').style.boxShadow='inset 0 4px 6px #0003'},2200)}
+function heat(){for(let i=0;i<8;i++)setTimeout(()=>sp('st',`left:${rnd(20,70)}%`,2500),i*350)}
+function fire(c){$('flame').style.setProperty('--fc',c||'#ff9a3c');$('flame').classList.add('on');$('beaker').classList.add('shake');setTimeout(()=>{$('flame').classList.remove('on');$('beaker').classList.remove('shake')},3500)}
+function mix(){
+ if(busy)return;
+ if(sel.length<2){$('res').innerHTML='اختار مادتين الأول 🙂';return}
+ if(sel.some(k=>NG.includes(k))){$('res').innerHTML='<h3>😴 ما حصلش حاجة</h3><p>الغازات النبيلة (He, Ne, Ar, Kr, Xe, Rn) خاملة كيميائياً: غلافها الخارجي مكتمل فمش بتتفاعل في الظروف العادية.</p>';return}
+ if(sel.some(RAD)){$('res').innerHTML='<h3>☢️ عنصر مشع</h3><p>العناصر المشعة بتتعامل معاها مختبرات متخصصة بس، فمفيش تجارب عليها هنا.</p>';return}
+ const o=sel[0]==sel[1]?POLY[sel[0]]:(redox(sel[0],sel[1])||sol(sel[0],sel[1])||M[[bk(sel[0]),bk(sel[1])].sort().join('+')]||soapRx(sel[0],sel[1])||disp(sel[0],sel[1])||disp(sel[1],sel[0])||lay(sel[0],sel[1]));
+ if(!o){$('res').innerHTML=`<h3>🤔 ما حصلش تفاعل ملحوظ</h3>${sel[0]!=sel[1]?`<div class="eq">${I[sel[0]][1]} + ${I[sel[1]][1]} → لا يوجد تفاعل ظاهر</div>`:''}<p>${sel[0]==sel[1]?'دي نفس المادة مرتين!':'مفيش تفاعل ظاهر بين المادتين دول في الظروف العادية. جرّب تركيبة تانية.'}</p>`;return}
+ busy=1;$('mix').disabled=1;
+ const fx=o.fx;
+ if(fx.includes('fire'))fire(o.flame);
+ if(fx.includes('bubbles'))bubbles(o.n||10);
+ if(fx.includes('ppt'))ppt(o.ppt,o.n||40);
+ if(fx.includes('heat')||fx.includes('smell'))heat();
+ if(o.col){$('liquid').style.height='58%';const tb=fx.includes('ppt')&&o.ppt&&o.ppt.length==7?lt(o.ppt,.45):o.col;$('liquid').style.background=tb;if(tb!=o.col)setTimeout(()=>{$('liquid').style.background=o.col},2600)}
+ if(o.eat)$('chunks').style.opacity=0;
+ $('haze').style.background='transparent';
+ if(M[[...sel].sort().join('+')])found.add([...sel].sort().join('+'));score();
+ const h=fx.length?fx.map(f=>TITLE[f]).join(' + '):'😐 مفيش تغيّر ظاهر';
+ $('res').innerHTML=`<h3>${h}</h3>${o.full?`<span class="lb">${o.l1||'المعادلة الكاملة'}</span><div class="eq">${o.full}</div><span class="lb">${o.l2||'المعادلة الأيونية'}</span>`:''}<div class="eq">${o.eq}</div>${o.prods?`<span class="lb">الناتج بين المحلولين</span><div class="pr">${o.prods.map(x=>`<span class="chip"><s style="background:${x.c}"></s>${x.t}</span>`).join('')}</div>`:''}<p>${o.t}</p>`;
+ setTimeout(()=>{busy=0;$('mix').disabled=0},4200);
+}
+$('grid').onclick=e=>{const b=e.target.closest('.it');if(!b||busy)return;
+ if(sel.length>=2){$('res').innerHTML='الكأس فيها مادتين. اضغط «اخلط» أو «نظّف الكأس».';return}
+ sel.push(b.dataset.k);render()};
+$('mix').onclick=mix;
+$('clr').onclick=()=>{sel=[];busy=0;$('mix').disabled=0;render();$('res').textContent='الكأس نضيفة. اختار مادتين جداد.'};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x==b));grid()});
+$('q').oninput=grid;grid();render();score();
+</script>
+</body>
+</html>
